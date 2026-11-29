@@ -1,0 +1,38 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=nodecode
+pkgver=0.1.18
+pkgrel=1
+_build=76c40b3e2
+pkgdesc='Open-source AI coding agent written in Common Lisp, a live SBCL image the agent extends as it works.'
+arch=('x86_64')
+groups=('blackarch' 'blackarch-ai')
+url='https://nodecode.ai/'
+license=('MIT')
+depends=('glibc' 'openssl-3' 'sqlite' 'ca-certificates' 'git')
+optdepends=('python-pillow: table images drawn by the channel cells')
+options=('!strip' '!debug')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/nodecode-ai/$pkgname/releases/download/v$pkgver/$pkgname-$_build-x86_64-linux.tar.gz"
+        "$pkgname-$pkgver-LICENSE::https://raw.githubusercontent.com/nodecode-ai/$pkgname/v$pkgver/LICENSE")
+sha512sums=('cc5c6c5779c3efd6869a686926b3946c081e979d5a3aca31f9867e5a305d9434a9923bd9226676f1d832e576f53814bd5f7b154b5b5dfe186cf992c634ea037e'
+            '38a3a51e811884d5849b536cb03c370546ce5b8051e8a8bf74899da4d7acacf5b122a2e34c332b4e7062b378e9d20385b7b28dbd73ee8bad8f511cb3e6c7df43')
+
+package() {
+  cd "$pkgname-$_build-$CARCH-linux"
+
+  # The executable is an SBCL runtime with its core appended, so it must not
+  # be stripped. It reads its definitions from the src/ directory beside its
+  # resolved path, so both stay together. install.sh (the self-updater) is
+  # left out on purpose: pacman keeps the package current.
+  install -Dm 755 $pkgname "$pkgdir/usr/share/$pkgname/$pkgname"
+  cp -a --no-preserve=ownership src "$pkgdir/usr/share/$pkgname/"
+
+  install -dm 755 "$pkgdir/usr/bin"
+  ln -s "/usr/share/$pkgname/$pkgname" "$pkgdir/usr/bin/$pkgname"
+
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname/" README.txt
+  install -Dm 644 "$srcdir/$pkgname-$pkgver-LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
