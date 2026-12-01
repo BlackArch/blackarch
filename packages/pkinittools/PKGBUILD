@@ -3,7 +3,7 @@
 
 pkgname=pkinittools
 pkgver=13.0f0cfa5
-pkgrel=2
+pkgrel=3
 pkgdesc='Tools for Kerberos PKINIT and relaying to AD CS.'
 groups=('blackarch' 'blackarch-exploitation' 'blackarch-windows')
 arch=('any')
@@ -18,7 +18,12 @@ sha512sums=('SKIP')
 pkgver() {
   cd $pkgname
 
-  echo $(git rev-list --count HEAD).$(git rev-parse --short HEAD)
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/^v\([0-9]\)/\1/;s/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
 }
 
 package() {
