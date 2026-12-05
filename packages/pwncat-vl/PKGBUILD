@@ -1,0 +1,46 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=pwncat-vl
+pkgver=0.7.1
+pkgrel=1
+pkgdesc='Community-maintained fork of pwncat: a Linux/Windows post-exploitation platform and reverse/bind shell handler.'
+arch=('any')
+groups=('blackarch' 'blackarch-exploitation' 'blackarch-backdoor')
+url='https://github.com/Chocapikk/pwncat-vl'
+license=('MIT')
+depends=('python' 'python-psutil' 'python-packaging' 'python-prompt_toolkit'
+         'python-requests' 'python-rich' 'python-jinja' 'python-cryptography'
+         'python-pygments' 'python-persistent' 'python-btrees'
+         'python-transaction' 'python-paramiko-ng' 'python-libpass'
+         'python-zodb')
+makedepends=('python-build' 'python-pip')
+provides=('pwncat-caleb')
+conflicts=('pwncat-caleb')
+replaces=('pwncat-caleb')
+source=("https://files.pythonhosted.org/packages/source/${pkgname::1}/$pkgname/pwncat_vl-$pkgver.tar.gz")
+sha512sums=('92804001fe7dd498bd609343b61e3d70014cf300f1c6f7310a9efc0ec93dd141b5b5836610abac945ff2e02d836b6edbc3cf9060a64ffe0161907306a8892246')
+
+build() {
+  cd "pwncat_vl-$pkgver"
+
+  python -m build --wheel --outdir="$startdir/dist"
+}
+
+package() {
+  cd "pwncat_vl-$pkgver"
+
+  pip install \
+    --verbose \
+    --disable-pip-version-check \
+    --no-warn-script-location \
+    --ignore-installed \
+    --no-compile \
+    --no-deps \
+    --root="$pkgdir" \
+    --prefix=/usr \
+    --no-index \
+    --find-links="file://$startdir/dist" \
+    $pkgname
+}
+
