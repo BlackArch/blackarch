@@ -1,0 +1,62 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=artex
+_pkgname=ARTEX
+pkgver=0.7.0
+pkgrel=1
+pkgdesc='LLM multi-agent autonomous penetration testing platform with a web console.'
+arch=('x86_64' 'aarch64')
+groups=('blackarch' 'blackarch-ai' 'blackarch-automation')
+url='https://github.com/BaaRai/ARTEX'
+license=('AGPL-3.0-only')
+depends=('bash')
+makedepends=('go' 'nodejs' 'npm')
+optdepends=('postgresql: database backend')
+source=("$_pkgname-$pkgver.tar.gz::https://github.com/BaaRai/ARTEX/archive/v$pkgver.tar.gz"
+        "$pkgname.sh")
+sha512sums=('c3de1b04cef08a5be126954894f9b09aa96502f157188c9eb9e69b84c4ffe44d4a2c6f692062420586a54c346a639dedfbf09bd09df3a7b8b3f82a3c8cde2d17'
+            '77055299e995626d4e31c6a2401dadbf83e86b75c76b56d1dead61b0628a127d07b7a709739646c76bf11401c9a860b201357133a274ac1de972144b5eb9ff57')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  # The console is a Next.js static export embedded into the Go binary.
+  ( cd web
+    npm ci --ignore-scripts
+    NEXT_TELEMETRY_DISABLED=1 npm run build:static
+  )
+
+  install -dm 755 server/webui/dist
+  cp -a web/out/. server/webui/dist/
+
+  export CGO_ENABLED=0
+  export GOPATH="$srcdir"
+
+  go mod download
+  go build \
+    -trimpath \
+    -buildmode=pie \
+    -mod=readonly \
+    -modcacherw \
+    -tags embedui \
+    -ldflags "-s -w -buildid= -X main.version=$pkgver" \
+    -o "$pkgname" ./cmd/artex
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  install -Dm 755 "$pkgname" "$pkgdir/usr/lib/$pkgname/$pkgname"
+  install -Dm 755 "$srcdir/$pkgname.sh" "$pkgdir/usr/bin/$pkgname"
+
+  install -dm 755 "$pkgdir/usr/share/$pkgname"
+  cp -a --no-preserve=ownership skills "$pkgdir/usr/share/$pkgname/"
+  chmod -R u=rwX,go=rX "$pkgdir/usr/share/$pkgname/skills"
+  install -Dm 644 config.example.json \
+    "$pkgdir/usr/share/$pkgname/config.example.json"
+
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname" \
+    README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md
+  install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
