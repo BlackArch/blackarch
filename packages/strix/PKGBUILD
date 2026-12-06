@@ -1,0 +1,57 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=strix
+pkgver=1.8.0
+pkgrel=1
+pkgdesc='Open-source AI hacking agent that autonomously finds and validates vulnerabilities in web apps, APIs and code.'
+arch=('x86_64' 'aarch64')
+groups=('blackarch' 'blackarch-ai' 'blackarch-scanner' 'blackarch-webapp')
+url='https://github.com/usestrix/strix'
+license=('Apache-2.0')
+# python-openai-agents, python-litellm and python-caido-sdk-client are absent
+# from Arch, and Strix pins openai<3 while Arch ships openai 3.x. Keep the app
+# in its own venv, populated from the wheel built below.
+depends=('python' 'python-virtualenv')
+makedepends=('go>=1.24' 'nodejs' 'npm' 'python-build' 'python-hatchling')
+optdepends=('docker: sandbox container execution')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/usestrix/$pkgname/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('37e0d0c842ca009a002feb0404b6bbaf03dedcdd060b5083de4bea943b852f9cd5840416bf47fbaa03f3a544959c66c3a1941992abec0293930d88ed5d6f7eaf')
+install="$pkgname.install"
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  # The wheel ships prebuilt viewer assets; rebuild them from the tagged Vite
+  # sources instead of trusting the committed bundle.
+  ( cd strix/interface/viewer/frontend
+    npm ci --ignore-scripts
+    npm run build
+  )
+
+  # The hatchling hook compiles the Bubble Tea TUI sidecar into the wheel.
+  ( cd strix/interface/tui
+    go mod download
+  )
+
+  export CGO_ENABLED=0
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname/" README.md CONTRIBUTING.md
+
+  install -dm 755 "$pkgdir/usr/share/$pkgname/dist"
+  install -m 644 dist/*.whl "$pkgdir/usr/share/$pkgname/dist/"
+
+  install -dm 755 "$pkgdir/usr/bin"
+  cat > "$pkgdir/usr/bin/$pkgname" << EOF
+#!/bin/sh
+exec /usr/share/$pkgname/venv/bin/$pkgname "\$@"
+EOF
+  chmod 755 "$pkgdir/usr/bin/$pkgname"
+}
+
