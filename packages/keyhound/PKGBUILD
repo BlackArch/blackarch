@@ -1,0 +1,41 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=keyhound
+pkgver=0.1.0.r2.gdfb8027
+pkgrel=1
+pkgdesc='High-speed secret, PII, and payment card scanner with in-memory archive support and interactive TUI.'
+arch=('x86_64' 'aarch64')
+groups=('blackarch' 'blackarch-code-audit' 'blackarch-scanner')
+url='https://github.com/legitbizXYZ/keyhound'
+license=('MIT')
+depends=('glibc' 'libgcc' 'git')
+makedepends=('git' 'cargo')
+source=("git+https://github.com/legitbizXYZ/$pkgname.git")
+sha512sums=('SKIP')
+
+pkgver() {
+  cd $pkgname
+
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/^v\([0-9]\)/\1/;s/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
+}
+
+build() {
+  cd $pkgname
+
+  cargo build --release --locked
+}
+
+package() {
+  cd $pkgname
+
+  install -Dm 755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
