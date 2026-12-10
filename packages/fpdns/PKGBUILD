@@ -2,15 +2,15 @@
 # See COPYING for license details.
 
 pkgname=fpdns
-pkgver=109.655bfa7
-pkgrel=2
+pkgver=20190131.r10.g655bfa7
+pkgrel=1
 epoch=2
 pkgdesc='Program that remotely determines DNS server versions.'
 groups=('blackarch' 'blackarch-fingerprint')
 url='https://github.com/kirei/fpdns'
 depends=('perl' 'perl-net-dns')
 makedepends=('git')
-license=('BSD')
+license=('BSD-3-Clause')
 options=('!emptydirs')
 arch=('any')
 source=("git+https://github.com/kirei/$pkgname.git")
@@ -19,7 +19,12 @@ sha512sums=('SKIP')
 pkgver() {
   cd $pkgname
 
-  echo $(git rev-list --count HEAD).$(git rev-parse --short HEAD)
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/^v\([0-9]\)/\1/;s/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
 }
 
 build() {
