@@ -9,7 +9,7 @@ arch=('x86_64' 'aarch64')
 groups=('blackarch' 'blackarch-scanner' 'blackarch-recon')
 url='https://github.com/referefref/honeydet'
 license=('GPL-3.0-or-later')
-depends=()
+depends=('glibc')
 makedepends=('git' 'go')
 backup=('etc/honeydet/config.yaml')
 source=("git+https://github.com/referefref/$pkgname.git")
@@ -29,14 +29,15 @@ pkgver() {
 build() {
   cd $pkgname
 
-  GOPATH="$srcdir" go mod download
-  GOPATH="$srcdir" go build \
-    -trimpath \
-    -buildmode=pie \
-    -mod=readonly \
-    -modcacherw \
-    -ldflags "-s -w" \
-    -o $pkgname .
+  export GOPATH="$srcdir"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+
+  go mod download
+  go build -ldflags "-s -w -linkmode=external" -o $pkgname .
 }
 
 package() {
