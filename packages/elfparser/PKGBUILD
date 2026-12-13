@@ -2,8 +2,9 @@
 # See COPYING for license details.
 
 pkgname=elfparser
-pkgver=7.39d21ca
-pkgrel=3
+pkgver=1.4.0.r0.g39d21ca
+pkgrel=1
+epoch=1
 groups=('blackarch' 'blackarch-binary')
 pkgdesc='Cross Platform ELF analysis.'
 arch=('x86_64' 'aarch64')
@@ -17,7 +18,12 @@ sha512sums=('SKIP')
 pkgver() {
   cd $pkgname
 
-  echo $(git rev-list --count HEAD).$(git rev-parse --short HEAD)
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/^v\([0-9]\)/\1/;s/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
 }
 
 build() {
@@ -27,7 +33,7 @@ build() {
 
   cd build
 
-  cmake -DCMAKE_INSTALL_PREFIX:PATH=/usr ..
+  cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX:PATH=/usr ..
 
   make
 }
