@@ -1,0 +1,43 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=doxxx
+pkgver=1.7.0.2
+pkgrel=1
+pkgdesc='OSINT username, email and phone recon across 3,000+ modules with cross-scan pivoting, MCP server and price tracker.'
+arch=('any')
+groups=('blackarch' 'blackarch-social' 'blackarch-recon' 'blackarch-scanner')
+url='https://github.com/legitbizXYZ/doxxx'
+license=('MIT')
+depends=('python' 'python-httpx' 'python-h2' 'python-socksio'
+         'python-colorama' 'python-curl_cffi' 'python-rich'
+         'python-phonenumbers' 'python-brotli' 'python-zstandard')
+optdepends=('python-mcp: doxxx-mcp server for AI agents'
+            'python-reportlab: PDF dossier export (-f pdf)'
+            'python-pillow: PDF dossier export (-f pdf)'
+            'python-svglib: PDF dossier export (-f pdf)')
+makedepends=('python-build' 'python-installer' 'python-flit-core')
+source=("$url/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('f169b63f9b3c0618a938d623b051867142dda6803720b8b27b794c7ebf832819d28033a489cc91e37f8214f4c91dfda1c3bc4f78c35187c12bd669c9eb1cd049')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+
+  sed -i "s/flit_core >=3.2,<4/flit_core/g" pyproject.toml
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname/" README.md
+  install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
