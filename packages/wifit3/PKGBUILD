@@ -1,0 +1,36 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=wifit3
+pkgver=0.8.1
+pkgrel=2
+pkgdesc='Wifite but USB-only & cross-platform'
+arch=('any')
+groups=('blackarch' 'blackarch-wireless' 'blackarch-automation')
+url="https://github.com/derv82/$pkgname"
+license=('GPL-2.0-only')
+depends=('python' 'python-platformdirs' 'python-pyusb' 'python-rich'
+         'python-textual' 'python-zstandard')
+makedepends=('python-build' 'python-hatchling' 'python-installer')
+optdepends=()
+source=("https://github.com/derv82/$pkgname/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('3660b50c4c42378131bf8c285ba06b0ed1535824b581b40aa5eff75b1a922f157b94aad0181e86f04fc4aa9972a612d336fee35292bc1ddec727aecc73ddb126')
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm 644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm 644 docs/*.md "$pkgdir/usr/share/doc/$pkgname/"
+
+  # Only install license if required according to
+  # https://wiki.archlinux.org/index.php/PKGBUILD#license
+  install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
