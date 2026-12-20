@@ -2,7 +2,8 @@
 # See COPYING for license details.
 
 pkgname=unredact-tools
-pkgver=0.2.1
+_pkgname=${pkgname//-/.}
+pkgver=0.2.2
 pkgrel=1
 pkgdesc='Inspect and scrub file metadata, broken PDF redactions and tracking dots.'
 arch=('any')
@@ -17,21 +18,23 @@ optdepends=('python-opencv: vision analysis (faces, plates, tracking dots)'
 makedepends=('python-build' 'python-installer' 'python-setuptools'
              'python-setuptools-scm' 'python-wheel')
 source=("$url/archive/refs/tags/v$pkgver.tar.gz")
-sha512sums=('361c9aba2e01a14f8fe95eaa747f3781a75141ae682adb0506b6cc0d1154bcbe54f709e7b93836118e64b15e04102827f103b2b4889b80648e765188f970f74a')
+sha512sums=('c37cf7bb66d457c29eee5787ead00a5ef5ae769429f68d98ce267be60070df16568d71b1d7a59ed3cc3d11db9e581ba353c782fc731860cef89e1ce54f50b88c')
 
 build() {
-  cd "unredact.tools-$pkgver"
+  cd "$_pkgname-$pkgver"
 
   SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" \
     python -m build --wheel --no-isolation
 }
 
 package() {
-  cd "unredact.tools-$pkgver"
+  cd "$_pkgname-$pkgver"
 
   python -m installer --destdir="$pkgdir" dist/*.whl
 
   install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname/" README.md
   install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  find "$pkgdir" -type d -name '__pycache__' -exec rm -rf {} +
 }
 
