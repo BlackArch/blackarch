@@ -1,0 +1,37 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=unredact-tools
+pkgver=0.2.1
+pkgrel=1
+pkgdesc='Inspect and scrub file metadata, broken PDF redactions and tracking dots.'
+arch=('any')
+groups=('blackarch' 'blackarch-forensic' 'blackarch-anti-forensic'
+        'blackarch-defensive')
+url='https://github.com/legitbizXYZ/unredact.tools'
+license=('MIT')
+depends=('python' 'python-pillow' 'python-pymupdf' 'python-pikepdf'
+         'python-lxml')
+optdepends=('python-opencv: vision analysis (faces, plates, tracking dots)'
+            'python-numpy: vision analysis')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-setuptools-scm' 'python-wheel')
+source=("$url/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('361c9aba2e01a14f8fe95eaa747f3781a75141ae682adb0506b6cc0d1154bcbe54f709e7b93836118e64b15e04102827f103b2b4889b80648e765188f970f74a')
+
+build() {
+  cd "unredact.tools-$pkgver"
+
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" \
+    python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "unredact.tools-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname/" README.md
+  install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
