@@ -1,0 +1,37 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=pwnradar
+pkgver=2.1.0
+pkgrel=1
+pkgdesc='Port scanner that ranks the public exploits fitting each service version.'
+arch=('x86_64' 'aarch64')
+groups=('blackarch' 'blackarch-recon' 'blackarch-scanner')
+url='https://github.com/harelhz/pwnradar'
+license=('MIT')
+depends=('ca-certificates' 'glibc' 'libgcc' 'openssl')
+makedepends=('cargo' 'pkgconf')
+optdepends=('exploitdb: local exploit list and files'
+            'metasploit: local module list and ready commands'
+            'nmap: more service signatures')
+options=('!debug')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/harelhz/$pkgname/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('cd71303c78f6ec684f0f5bd4502dc0ae5c2cfcb2ee9dcdbaf406fa1d2fce6b8a2136aaf7f1b2147e3ca73f6ae093696cb9d3a16ddf84722f7386d2b694ad831d')
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  # Use the system OpenSSL instead of the bundled one.
+  export OPENSSL_NO_VENDOR=1
+  cargo build --release --locked
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  install -Dm 755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm 644 "docs/$pkgname.1" -t "$pkgdir/usr/share/man/man1"
+  install -Dm 644 README.md CHANGELOG.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
