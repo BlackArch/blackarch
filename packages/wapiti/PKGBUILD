@@ -3,7 +3,7 @@
 
 pkgname=wapiti
 _pkgname=wapiti3
-pkgver=3.3.7.r5.gc4f0ac3
+pkgver=3.3.8.r17.g5b619e4
 pkgrel=1
 groups=('blackarch' 'blackarch-webapp' 'blackarch-scanner' 'blackarch-fuzzer')
 pkgdesc='A vulnerability scanner for web applications.'
@@ -18,8 +18,9 @@ depends=('python' 'python-httpx' 'python-httpx-socks' 'python-beautifulsoup4'
          'python-aiocache' 'python-brotli' 'python-brotlicffi' 'python-h11'
          'python-async-timeout' 'python-pyasn1' 'python-arsenic' 'mitmproxy'
          'python-prance' 'python-wapiti-arsenic' 'python-httpx-ntlm'
-         'python-pyspnego' 'python-wapiti-swagger')
-makedepends=('git' 'python-setuptools' 'python-wheel' 'python-pip')
+         'python-pyspnego' 'python-wapiti-swagger' 'python-playwright')
+makedepends=('git' 'python-setuptools' 'python-wheel' 'python-build'
+             'python-installer')
 arch=('any')
 source=("git+https://github.com/wapiti-scanner/$pkgname.git")
 sha512sums=('SKIP')
@@ -44,24 +45,13 @@ prepare() {
 build() {
   cd $pkgname
 
-  python -m build --wheel --outdir="$startdir/dist"
+  python -m build --wheel --no-isolation
 }
 
 package() {
   cd $pkgname
 
-  pip install \
-    --verbose \
-    --disable-pip-version-check \
-    --no-warn-script-location \
-    --ignore-installed \
-    --no-compile \
-    --no-deps \
-    --root="$pkgdir" \
-    --prefix=/usr \
-    --no-index \
-    --find-links="file://$startdir/dist" \
-    $_pkgname
+  python -m installer --destdir="$pkgdir" dist/*.whl
 
 	install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname/" README.rst INSTALL.md \
     VERSION doc/AUTHORS doc/ChangeLog* doc/*.md doc/*.txt doc/*.html doc/*.ico
