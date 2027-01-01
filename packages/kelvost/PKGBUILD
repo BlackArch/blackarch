@@ -1,0 +1,34 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=kelvost
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Find privilege escalation paths from one HashiCorp Vault or OpenBao token'
+arch=('any')
+groups=('blackarch' 'blackarch-recon' 'blackarch-scanner')
+url='https://github.com/Denny-Lin/kelvost'
+license=('GPL-3.0-or-later')
+depends=('python')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${pkgname::1}/$pkgname/$pkgname-$pkgver.tar.gz")
+sha512sums=('3f692eb036c900ed2503652ee7b5ff8782596cceed2be65e83c18fff4d7473d6fd59060c60aaca39a006ded555da39cabe409ab2631bf94645f7bf6e0cf90ec2')
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname/" README.md
+  install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  find "$pkgdir" -type d -name '__pycache__' -exec rm -rf {} +
+}
+
