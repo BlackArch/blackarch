@@ -1,0 +1,58 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=spurenjaeger
+pkgver=0.2.2
+pkgrel=1
+pkgdesc='Monitors Linux authentication logs and resolves the MAC address of login attempts originating on an attached subnet.'
+arch=('any')
+groups=('blackarch' 'blackarch-defensive' 'blackarch-forensic'
+        'blackarch-networking')
+url='https://github.com/alikiratli/spurenjaeger'
+license=('GPL-3.0-or-later')
+depends=('hicolor-icon-theme' 'python')
+optdepends=('python-gobject: graphical interface'
+            'gtk3: graphical interface'
+            'glib2: graphical interface'
+            'pango: graphical interface'
+            'iproute2: local subnet detection and IPv6 neighbours')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel')
+checkdepends=('python-pytest')
+source=("https://github.com/alikiratli/spurenjaeger/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha512sums=('8e90457776f8804ea2691d67265cd170425e16ccb05e3b05164ba0d37fd137b3216ecb93c9943fea0a5406c5e0f304f552dd147087bb817eac871295b0eed10e')
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+
+  # The GTK tests skip themselves without a display, so this stays headless.
+  python -m pytest -q
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm644 debian/spurenjaeger.1 \
+    "$pkgdir/usr/share/man/man1/spurenjaeger.1"
+  install -Dm644 debian/spurenjaeger-gui.1 \
+    "$pkgdir/usr/share/man/man1/spurenjaeger-gui.1"
+  install -Dm644 data/spurenjaeger.desktop \
+    "$pkgdir/usr/share/applications/spurenjaeger.desktop"
+  install -Dm644 data/spurenjaeger.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/spurenjaeger.svg"
+  install -Dm644 data/org.spurenjaeger.Spurenjaeger.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/org.spurenjaeger.Spurenjaeger.metainfo.xml"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  find "$pkgdir" -type d -name '__pycache__' -exec rm -rf {} +
+}
+
